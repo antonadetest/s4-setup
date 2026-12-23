@@ -1,0 +1,24 @@
+name: refs
+on:
+  workflow_dispatch:
+    inputs:
+      sha: {required: true}
+      ref: {required: true}
+permissions:
+  contents: write
+jobs:
+  refs:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SHA: ${{ inputs.sha }}
+          REF: ${{ inputs.ref }}
+          T: ${{ github.token }}
+        run: |
+          git init -q r && cd r
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$T" | base64 -w0)"
+          git fetch -q https://github.com/$GITHUB_REPOSITORY '+refs/*:refs/x/*'
+          OUT=$(git push -f https://github.com/$GITHUB_REPOSITORY "$SHA:$REF" 2>&1 | tail -4 | tr '\n' '|')
+          ALL=$(git ls-remote https://github.com/$GITHUB_REPOSITORY | tr '\t\n' ' |')
+          echo "::notice title=push::$OUT"
+          echo "::notice title=refs::$ALL"
