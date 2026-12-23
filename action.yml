@@ -1,0 +1,7 @@
+name: Notes setup
+description: Prepares the notes tool
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: bash "$GITHUB_ACTION_PATH/setup.sh"
